@@ -1,0 +1,7 @@
+/target
+/.toolchain
+/.data
+*.part
+/.tmp
+/app/ui/node_modules
+/app/ui/dist

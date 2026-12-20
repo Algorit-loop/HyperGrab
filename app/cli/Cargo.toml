@@ -1,0 +1,28 @@
+[package]
+name = "hypergrab-cli"
+description = "Phase 1 CLI harness for the HyperGrab engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "hypergrab-cli"
+path = "src/main.rs"
+
+[dependencies]
+hg-application.workspace = true
+hg-core.workspace = true
+hg-platform-windows.workspace = true
+hg-transport-contract.workspace = true
+hg-transport-http.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+hg-tests.workspace = true
+sha2.workspace = true
+hex.workspace = true
+tempfile.workspace = true

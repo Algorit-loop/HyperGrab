@@ -1,0 +1,35 @@
+[package]
+name = "hypergrab-desktop"
+description = "HyperGrab Windows Desktop Application (Tauri + React + TypeScript)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "hypergrab"
+path = "src/main.rs"
+
+[features]
+# Nhúng app/ui/dist vào exe (không cần dev server localhost:1420). Bật mặc định để
+# `cargo build` thường (không qua tauri CLI) cũng ra exe chạy độc lập.
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+hg-application.workspace = true
+hg-core.workspace = true
+hg-platform-windows.workspace = true
+hg-transport-contract.workspace = true
+hg-transport-http.workspace = true
+tauri.workspace = true
+rfd.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+windows-sys.workspace = true

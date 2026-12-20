@@ -1,0 +1,89 @@
+[workspace]
+resolver = "2"
+members = [
+    "app/transport/contract",
+    "app/transport/http",
+    "app/core",
+    "app/storage",
+    "app/persistence",
+    "app/platform/windows",
+    "app/application",
+    "app/cli",
+    "app/desktop",
+    "app/tests",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+hg-transport-contract = { path = "app/transport/contract" }
+hg-transport-http = { path = "app/transport/http" }
+hg-core = { path = "app/core" }
+hg-storage = { path = "app/storage" }
+hg-persistence = { path = "app/persistence" }
+hg-platform-windows = { path = "app/platform/windows" }
+hg-application = { path = "app/application" }
+hg-tests = { path = "app/tests" }
+
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+async-trait = "0.1"
+bytes = "1"
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["client", "server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls-platform-verifier = "0.6"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+h3 = "0.0.8"
+h3-quinn = "0.0.10"
+url = "2"
+httpdate = "1"
+percent-encoding = "2"
+rusqlite = { version = "0.37", features = ["bundled"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.9"
+clap = { version = "4", features = ["derive"] }
+tauri = { version = "2", features = [] }
+tauri-build = { version = "2", features = [] }
+rfd = "0.15"
+tempfile = "3"
+rcgen = "0.14"
+windows-sys = { version = "0.60", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    "Win32_System_Threading",
+    "Win32_Security",
+    "Win32_Security_Credentials",
+    "Win32_Security_Cryptography",
+    "Win32_System_Memory",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_WinSock",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Com",
+] }
+
+[profile.release]
+debug = 1
+
+# Compile crypto hashing with optimizations in dev/test so 10 GiB+ (T25) hashes in ~1.5 s.
+[profile.dev.package.sha2]
+opt-level = 3

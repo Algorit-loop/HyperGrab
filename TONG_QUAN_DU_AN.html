@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperGrab — Tổng quan dự án</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fafaf9;--card:#ffffff;--fg:#1c1917;--muted:#57534e;--line:#e7e5e4;--soft:#f5f5f4;
+  --accent:#256abf;--ok:#006300;--okbg:#e6f4e6;--warn:#8a5a00;--warnbg:#fdf3dc;--bad:#b42323;--badbg:#fbe9e9;--todo:#57534e;
+  --s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--grid:#e7e5e4;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#141413;--card:#1a1a19;--fg:#e7e5e4;--muted:#a8a29e;--line:#2e2c2a;--soft:#242220;
+  --accent:#6da7ec;--ok:#4ade80;--okbg:#14301b;--warn:#fbbf24;--warnbg:#33290f;--bad:#f87171;--badbg:#3a1a1a;--todo:#a8a29e;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--grid:#2e2c2a;}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141413;--card:#1a1a19;--fg:#e7e5e4;--muted:#a8a29e;--line:#2e2c2a;--soft:#242220;
+  --accent:#6da7ec;--ok:#4ade80;--okbg:#14301b;--warn:#fbbf24;--warnbg:#33290f;--bad:#f87171;--badbg:#3a1a1a;--todo:#a8a29e;
+  --s1:#3987e5;--s2:#d95926;--s3:#199e70;--grid:#2e2c2a;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,"Segoe UI",sans-serif}
+a{color:var(--accent)}
+code{font:.87em Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:.1em .35em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:.75rem 1rem;overflow-x:auto;font:.85rem/1.5 Consolas,"Cascadia Mono",monospace;margin:.6rem 0}
+pre code{background:none;padding:0}
+.layout{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:2rem;max-width:80rem;margin:0 auto;padding:0 1rem}
+aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.2rem 0}
+aside .brand{font-weight:700;font-size:1.1rem;margin-bottom:.6rem}
+aside a{display:block;padding:.28rem .6rem;border-radius:6px;color:var(--fg);text-decoration:none;font-size:.9rem;border-left:3px solid transparent}
+aside a:hover{background:var(--soft)}
+aside a.on{border-left-color:var(--accent);background:var(--soft);font-weight:600}
+button.theme{margin-top:.8rem;font:inherit;font-size:.82rem;padding:.3rem .7rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+main{padding:1.5rem 0 5rem;min-width:0}
+header h1{margin:0 0 .3rem;font-size:2rem}
+header p{margin:.2rem 0;color:var(--muted);max-width:70ch}
+section{margin-top:3rem;scroll-margin-top:1rem}
+h2{font-size:1.45rem;margin:0 0 .9rem;padding-bottom:.35rem;border-bottom:2px solid var(--line)}
+h3{font-size:1.05rem;margin:1.6rem 0 .4rem}
+p,li{max-width:72ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.7rem;margin:1rem 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem}
+.card .v{font-size:1.7rem;font-weight:700;line-height:1.2}
+.card .l{font-size:.82rem;color:var(--muted)}
+.tw{overflow-x:auto;margin:.6rem 0;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--card)}
+th,td{text-align:left;padding:.45rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--soft);font-weight:600;white-space:nowrap;position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:.05rem .5rem;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-todo{background:var(--soft);color:var(--todo)}
+.note,.warn,.good{border:1px solid var(--line);border-left:4px solid var(--accent);background:var(--card);padding:.6rem .9rem;border-radius:0 8px 8px 0;margin:.8rem 0}
+.warn{border-left-color:var(--warn)}.good{border-left-color:var(--ok)}
+.bar{height:.5rem;background:var(--soft);border-radius:99px;overflow:hidden;min-width:6rem}
+.bar i{display:block;height:100%;background:var(--s1);border-radius:99px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:.8rem}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;align-items:center}
+.tools input,.tools select{font:inherit;font-size:.9rem;padding:.35rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.tools input{min-width:14rem;flex:1}
+/* chart */
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem}
+.legend{display:flex;gap:1.2rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:.8rem}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.4rem;vertical-align:-.1rem;background:var(--c)}
+.grp{margin:.9rem 0 1.2rem}
+.grp h4{margin:0 0 .35rem;font-size:.9rem;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(7rem,12rem) 1fr;gap:.6rem;align-items:center;margin:2px 0;font-size:.82rem}
+.row .nm{color:var(--muted);text-align:right}
+.track{position:relative;height:1.2rem}
+.fill{height:100%;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;position:relative}
+.val{position:absolute;left:calc(var(--w) + .4rem);top:50%;transform:translateY(-50%);font-size:.8rem;white-space:nowrap;color:var(--fg)}
+.tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);padding:.4rem .6rem;border-radius:6px;font-size:.8rem;z-index:9;max-width:18rem;display:none}
+@media (max-width:900px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:.2rem;padding:.8rem 0}aside .brand,button.theme{width:100%}aside a{border:1px solid var(--line);border-radius:999px;padding:.15rem .6rem;font-size:.82rem}.row{grid-template-columns:7rem 1fr}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside id="toc">
+  <div class="brand">⚡ HyperGrab</div>
+  <a href="#tong-quan">1. Tổng quan</a>
+  <a href="#tien-do">2. Tiến độ &amp; roadmap</a>
+  <a href="#kien-truc">3. Kiến trúc</a>
+  <a href="#yeu-cau">4. Yêu cầu sản phẩm</a>
+  <a href="#van-hanh">5. Build · Test · Chạy</a>
+  <a href="#test">6. Bài test</a>
+  <a href="#benchmark">7. Benchmark</a>
+  <a href="#mac-dinh">8. Tham số mặc định</a>
+  <a href="#adr">9. Quyết định (ADR)</a>
+  <a href="#du-lieu">10. Cổng · Dữ liệu · Env</a>
+  <a href="#gioi-han">11. Giới hạn &amp; việc còn lại</a>
+  <a href="#tai-lieu">12. Tài liệu</a>
+  <button class="theme" id="themeBtn" type="button">Đổi sáng / tối</button>
+</aside>
+<main>
+<header>
+  <h1>HyperGrab — Tổng quan dự án</h1>
+  <p>Một trang cho dev: dự án là gì, đang ở đâu, kiến trúc, cách build/test/chạy, toàn bộ bài test và số liệu benchmark. Số test và checklist trong trang được lấy từ lần chạy thật và từ <code>implementation-phases.md</code> lúc tạo trang (<span id="gen"></span>); phần còn lại tổng hợp từ spec, báo cáo Phase 1–2 và ADR.</p>
+  <div class="cards" id="cards"></div>
+</header>
+
+<section id="tong-quan">
+  <h2>1. Tổng quan</h2>
+  <p><strong>HyperGrab</strong> là trình quản lý tải file cho Windows 10/11, theo hướng <em>local-first</em> (không tài khoản, không telemetry, không server riêng). Người dùng dán URL, bấm tải; engine tự chọn chiến lược để đạt tốc độ cao nhất mà không làm hỏng dữ liệu.</p>
+  <div class="two">
+    <div class="card"><strong>Làm được (P0, Phase 1–2 xong)</strong>
+      <ul>
+        <li>Tải HTTP/HTTPS qua HTTP/1.1, HTTP/2, HTTP/3</li>
+        <li>Tải song song nhiều đoạn trong một file (Range), tự điều chỉnh số luồng</li>
+        <li>Hàng đợi FIFO, một file tải tại một thời điểm</li>
+        <li>Pause / Resume / Cancel (giữ hoặc xóa dữ liệu dở) / Restart</li>
+        <li>Chịu mất mạng (chờ 20 s), tắt đột ngột, hết đĩa; tải tiếp thủ công</li>
+        <li>Hoàn tất nhanh kiểu Chrome: chỉ tính SHA-256 khi người dùng nhập checksum; không ghi đè file trùng tên</li>
+        <li>App desktop Tauri + React, và CLI để thử lõi</li>
+      </ul></div>
+    <div class="card"><strong>Chưa làm</strong>
+      <ul>
+        <li><b>Phase 3 (v1.0 HTTP/HTTPS):</b> Toast notification thật, log xoay vòng, xuất chẩn đoán đã lọc bí mật, audit/fuzz, installer MSI/NSIS, kiểm tra trên Windows 10/11 thật</li>
+        <li><b>Phase 4:</b> Proxy; FTP/FTPS, SFTP/SCP, SMB; BitTorrent, HLS/DASH, Google Drive/MediaFire, trích link từ trang web</li>
+      </ul></div>
+  </div>
+  <div class="note"><strong>Nguyên tắc nền:</strong> bảo toàn dữ liệu trước, tốc độ sau. Mọi tối ưu không được làm sai dữ liệu. Không có cam kết nhanh hơn IDM trong mọi trường hợp.</div>
+  <h3>Quy tắc bắt buộc khi làm việc với dự án</h3>
+  <ul>
+    <li><strong>Tự chứa:</strong> thư mục dự án coi như một máy ảo. Không cài toolchain/package ra ngoài, không sửa PATH hay registry. Toolchain nằm trong <code>.toolchain/</code> (ADR 0001).</li>
+    <li><strong>Nguồn sự thật:</strong> <code>fast-download-engine-spec.md</code> (hiện v1.2, 18/12/2026). Không đổi yêu cầu loại <em>C</em> (R01–R15); đổi mặc định loại <em>D</em> phải ghi ADR trong <code>docs/adr/</code>.</li>
+    <li><strong>Chỉ 1 file tải một lúc</strong> (R12), file đang tải dùng toàn bộ băng thông (R13). Không thêm lại tải đồng thời nhiều file (ADR 0005).</li>
+    <li><strong>Hành vi file kiểu Chrome</strong> (spec 1.2, ADR 0006): không có Locate; <code>.part</code> mất/sửa thì dừng và báo lỗi (Tải lại từ đầu / Hủy); file đã xong bị dời/xóa chỉ báo "File không tồn tại"; SHA-256 chỉ tính khi có <code>expected_sha256</code>.</li>
+    <li><strong>Supervisor</strong> trong <code>app/application</code> là nguồn sự thật duy nhất của trạng thái job. UI chỉ đọc snapshot và nghe sự kiện.</li>
+    <li><strong>Test pass trước khi tick:</strong> chỉ đánh <code>[x]</code> trong <code>implementation-phases.md</code> khi <code>cargo test --workspace</code> pass.</li>
+    <li>Không log secret, token hay URL có chữ ký; không bỏ qua kiểm tra TLS; không tự mở/chạy file vừa tải.</li>
+  </ul>
+</section>
+
+<section id="tien-do">
+  <h2>2. Tiến độ &amp; roadmap</h2>
+  <div class="tw"><table id="phaseTbl"></table></div>
+  <p>Từ 18/12/2026 kế hoạch có 4 phase: Phase 3 chốt bản <strong>v1.0 HTTP/HTTPS</strong> dùng cá nhân/nội bộ; đa giao thức và proxy tách sang Phase 4.</p>
+  <h3>Việc còn lại</h3>
+  <div class="tw"><table>
+    <tr><th>Nhóm</th><th>Nội dung</th></tr>
+    <tr><td>3.1 Hardening, thông báo, log</td><td>Windows Toast thật, log xoay vòng 5×10 MiB có lọc bí mật, Export Sanitized Diagnostics, audit + fuzz (tên file độc hại, SSRF, ownership trước khi xóa), không cần quyền admin, không telemetry</td></tr>
+    <tr><td>3.2 Đóng gói v1.0</td><td>Installer MSI/NSIS (gỡ cài không xóa file tải, hỏi trước khi xóa dữ liệu app), chưa bắt buộc ký số; test trên Windows 10 và 11 thật (HDD/SATA/NVMe, rút mạng/đổi Wi-Fi thật); rà license</td></tr>
+    <tr><td>3.3 Release gate v1.0</td><td>T01–T30 pass; benchmark đầy đủ, không mất/hỏng dữ liệu; checklist bảo mật, license; cài/gỡ không lỗi</td></tr>
+    <tr><td>4.1 Proxy</td><td>System proxy / <code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code> (HTTP CONNECT), không rò credential proxy</td></tr>
+    <tr><td>4.2 Adapter P1</td><td>FTP/FTPS (REST resume, cảnh báo gửi mật khẩu thuần), SFTP/SCP (kiểm tra host key), SMB/UNC (mất share → STORAGE_ERROR)</td></tr>
+    <tr><td>4.3 Adapter P2</td><td>BitTorrent/magnet (có consent, mặc định không seed), HLS/DASH VOD không DRM, Google Drive/MediaFire, HTML extractor</td></tr>
+    <tr><td>4.4 Exit gate</td><td>T01–T30 + test proxy và từng adapter pass; cập nhật tài liệu, bảo mật, license</td></tr>
+  </table></div>
+</section>
+
+<section id="kien-truc">
+  <h2>3. Kiến trúc</h2>
+  <p>Cargo workspace gồm 10 crate. Lõi Rust độc lập với giao diện; UI và CLI đều gọi vào cùng một <code>Engine</code>.</p>
+  <div class="tw"><table id="crateTbl"></table></div>
+  <h3>Luồng phụ thuộc</h3>
+<pre><code>app/ui (React)  ──Tauri commands + events──►  app/desktop ─┐
+app/cli ───────────────────────────────────────────────────┤
+                                                            ▼
+                                            app/application  (Engine + Supervisor: nguồn sự thật)
+                                   ┌───────────┬───────────┼────────────┬──────────────┐
+                                   ▼           ▼           ▼            ▼              ▼
+                               app/core   transport/*   app/storage  app/persistence  platform/windows
+                           (state machine,  (contract,    (.part,      (SQLite WAL,    (network events,
+                            queue, scheduler, http: H1/H2/H3) sparse,    migrations)     DPAPI, mutex)
+                            adaptive, recovery)              finalize)</code></pre>
+  <h3>Luồng một lần tải</h3>
+  <ol>
+    <li>Dán URL → tạo job (UUID, giữ chỗ tên file) → vào hàng đợi FIFO.</li>
+    <li>Tới lượt: <em>resolve</em> + <em>probe</em> (chính request GET kèm <code>Range</code>, không HEAD riêng) → kiểm tra validator (strong ETag hoặc Last-Modified đủ cũ).</li>
+    <li>Có bằng chứng an toàn và file ≥ 8 MiB → tải song song; không thì single-stream.</li>
+    <li>Worker nhận đoạn từ hàng khoảng <code>[start, end)</code>; dữ liệu qua bộ đệm giới hạn 128 MiB → một writer thread ghi theo vị trí vào <code>ten.&lt;job-id&gt;.part</code> (NTFS sparse).</li>
+    <li>Checkpoint mỗi ~2 s (hoặc 64 MiB): flush file trước, rồi mới ghi SQLite. Mỗi đoạn có digest BLAKE3.</li>
+    <li>Đủ byte → VERIFYING (đối chiếu độ dài, hash nếu có) → FINALIZING (<code>MoveFileExW</code> không ghi đè, tự thêm <code>(1)</code>, <code>(2)</code>…) → COMPLETED.</li>
+  </ol>
+  <h3>Máy trạng thái job (14 trạng thái)</h3>
+  <div class="tw"><table id="stateTbl"></table></div>
+  <p>Trạng thái và <em>reason code</em> được lưu tách riêng. Lệnh được tuần tự hóa theo từng job; mỗi lần chuyển giao dùng <em>generation + lease</em> để bỏ qua callback cũ (không có transfer ma).</p>
+  <h3>Bộ điều khiển thích ứng</h3>
+  <ul>
+    <li>Đo goodput thực (byte duy nhất được chấp nhận) mỗi 500 ms, làm mượt bằng EWMA, quyết định mỗi 3–5 s.</li>
+    <li>Leo đồi: tăng số luồng khi lợi ≥ 5%, có trễ (hysteresis) và nghỉ 5 s. Giảm ngay khi gặp 429/503, lỗi tăng, bộ nhớ/đĩa ≥ 80%, hoặc goodput tụt &gt; 30%.</li>
+    <li>Chunk động: <code>clamp(goodput × 3 s, 512 KiB, 64 MiB)</code>, khởi đầu 4 MiB. Work-stealing căn lề 64 KiB, không bao giờ đổi range của request đang chạy.</li>
+    <li>HTTP/3 chỉ thử khi origin quảng bá <code>Alt-Svc</code>; lỗi thì quay về TCP mà không trừ ngân sách retry. Happy Eyeballs (RFC 8305) cho cả TCP và QUIC.</li>
+  </ul>
+</section>
+
+<section id="yeu-cau">
+  <h2>4. Yêu cầu sản phẩm (R01–R24)</h2>
+  <p><span class="pill p-ok">C</span> = chủ dự án xác nhận, bất biến. <span class="pill p-todo">D</span> = mặc định đề xuất, đổi được nhưng phải ghi ADR.</p>
+  <div class="tw"><table id="reqTbl"></table></div>
+</section>
+
+<section id="van-hanh">
+  <h2>5. Build · Test · Chạy</h2>
+  <h3>5.1 Kích hoạt môi trường (mỗi terminal mới)</h3>
+  <p>Toolchain Rust (1.100.1, bản GNU) và Node 22 nằm trong <code>.toolchain/</code>. Chưa kích hoạt thì <code>cargo</code> không chạy được.</p>
+<pre><code>source ./env.sh        # Git Bash
+. .\env.ps1            # PowerShell (có dấu chấm đầu dòng)</code></pre>
+  <p>Script chỉ đặt biến cho phiên hiện tại (<code>RUSTUP_HOME</code>, <code>CARGO_HOME</code>, <code>PATH</code>, <code>TMP/TEMP → .tmp/</code>). Cần MinGW-w64 gcc có sẵn trên máy; không cần Visual Studio Build Tools.</p>
+
+  <h3>5.2 Bảng lệnh</h3>
+  <div class="tw"><table>
+    <tr><th>Mục đích</th><th>Lệnh</th><th>Kết quả</th></tr>
+    <tr><td>Build tất cả</td><td><code>cargo build --workspace</code></td><td><code>target\debug\</code></td></tr>
+    <tr><td>Build app desktop</td><td><code>cargo build -p hypergrab-desktop</code></td><td><code>target\debug\hypergrab.exe</code></td></tr>
+    <tr><td>Build release</td><td><code>cargo build --release -p hypergrab-desktop</code></td><td><code>target\release\hypergrab.exe</code></td></tr>
+    <tr><td>Build giao diện</td><td><code>cd app/ui &amp;&amp; npm run build</code></td><td><code>app\ui\dist\</code> (nhúng vào exe lúc build Rust)</td></tr>
+    <tr><td>Test tất cả</td><td><code>cargo test --workspace</code></td><td>In ra terminal, ~2 phút</td></tr>
+    <tr><td>Test một crate / một file / theo tên</td><td><code>cargo test -p hg-core</code><br><code>cargo test -p hg-tests --test parallel_http</code><br><code>cargo test -p hg-tests t19</code></td><td>Thêm <code>-- --nocapture</code> để xem log</td></tr>
+    <tr><td>Chạy app GUI</td><td><code>cargo run -p hypergrab-desktop</code></td><td>Cửa sổ ứng dụng</td></tr>
+    <tr><td>Chạy CLI</td><td><code>cargo run -p hypergrab-cli -- --help</code></td><td>Xem bảng lệnh con bên dưới</td></tr>
+    <tr><td>Server thử cục bộ</td><td><code>cargo run -p hg-tests --bin hg-testserver -- --size-mib 128 --rate-kib 16384</code></td><td>In URL + SHA256, chờ Ctrl+C</td></tr>
+    <tr><td>Benchmark</td><td><code>cargo run -p hg-tests --release --bin hg-bench -- --runs 5 --report docs/PHASE2_BENCHMARK.md</code></td><td>File Markdown</td></tr>
+    <tr><td>Dev giao diện (hot reload)</td><td><code>cd app/ui &amp;&amp; npm run dev</code></td><td>Cổng 1420. Chưa kiểm chứng cùng exe sau thay đổi <code>custom-protocol</code></td></tr>
+  </table></div>
+  <div class="warn"><strong>Sửa giao diện?</strong> Phải <code>npm run build</code> trước rồi mới build lại Rust, nếu không exe vẫn chứa giao diện cũ.</div>
+  <div class="good"><strong>Đã sửa (17/12/2026):</strong> exe debug từng nạp UI từ <code>localhost:1420</code> nên mở lên chỉ thấy "can't reach this page". Feature <code>custom-protocol</code> của Tauri giờ bật mặc định trong <code>app/desktop/Cargo.toml</code>, exe chạy độc lập.</div>
+
+  <h3>5.3 Bốn cách chạy app</h3>
+  <div class="tw"><table>
+    <tr><th>#</th><th>Cách</th><th>Khi nào</th></tr>
+    <tr><td>1</td><td>Double-click <code>target\debug\hypergrab.exe</code> (hoặc <code>target\release\</code>)</td><td>Dùng thường ngày. Không cần terminal. Cần WebView2 Runtime (có sẵn Windows 11)</td></tr>
+    <tr><td>2</td><td><code>cargo run -p hypergrab-desktop</code></td><td>Đang phát triển, tự build lại khi code đổi</td></tr>
+    <tr><td>3</td><td><code>hypergrab-cli</code> (không giao diện)</td><td>Thử lõi tải, viết script, gỡ lỗi</td></tr>
+    <tr><td>4</td><td><code>npm run dev</code> + app build với <code>--no-default-features</code></td><td>Chỉnh UI có hot reload (nâng cao)</td></tr>
+  </table></div>
+  <p>Chưa có bộ cài đặt (thuộc Phase 3). Nút X không đóng ngay: app lưu trạng thái rồi thoát, đo được khoảng 0,6 s và không còn tiến trình ngầm.</p>
+
+  <h3>5.4 Lệnh con của CLI</h3>
+  <p>Tùy chọn chung: <code>--data-dir</code>, <code>--download-dir</code>. Khi thử nên trỏ cả hai vào <code>.tmp</code>.</p>
+  <div class="tw"><table>
+    <tr><th>Lệnh</th><th>Tác dụng</th></tr>
+    <tr><td><code>add &lt;url&gt; [--name] [--dir] [--sha256] [--no-wait]</code></td><td>Thêm job (mặc định chờ xong)</td></tr>
+    <tr><td><code>list</code> · <code>show &lt;id&gt;</code></td><td>Liệt kê / chi tiết. Id gõ tắt theo tiền tố (8 ký tự đầu)</td></tr>
+    <tr><td><code>pause</code> · <code>resume</code> · <code>resume-all</code></td><td>Tạm dừng / tải tiếp</td></tr>
+    <tr><td><code>cancel &lt;id&gt; --keep|--delete</code></td><td>Hủy, giữ hoặc xóa dữ liệu dở</td></tr>
+    <tr><td><code>restart &lt;id&gt; --yes</code></td><td>Tải lại từ đầu</td></tr>
+    <tr><td><code>update-url</code> · <code>remove</code></td><td>Đổi URL, xóa khỏi lịch sử (file giữ nguyên). Lệnh Locate đã bỏ theo ADR 0006.</td></tr>
+  </table></div>
+
+  <h3>5.5 Kết quả nằm ở đâu</h3>
+  <div class="tw"><table>
+    <tr><th>Bạn chạy</th><th>Kết quả</th></tr>
+    <tr><td><code>cargo build</code></td><td><code>target\debug\</code>: <code>hypergrab.exe</code>, <code>hypergrab-cli.exe</code>, <code>hg-bench.exe</code>, <code>hg-testserver.exe</code></td></tr>
+    <tr><td><code>cargo test</code></td><td>Chỉ in ra terminal, không có file báo cáo. File tạm của test nằm trong <code>.tmp\</code></td></tr>
+    <tr><td><code>hg-bench --report X.md</code></td><td>File Markdown bạn chỉ định</td></tr>
+    <tr><td>App / CLI tải file</td><td>Thư mục Downloads của Windows (mặc định) hoặc <code>HG_DOWNLOAD_DIR</code>. Khi đang tải: <code>ten.bin.&lt;uuid&gt;.part</code>, xong thì đổi tên thành <code>ten.bin</code></td></tr>
+    <tr><td>Dữ liệu nội bộ (SQLite, trạng thái job)</td><td><code>%LOCALAPPDATA%\HyperGrab</code> hoặc <code>HG_DATA_DIR</code></td></tr>
+  </table></div>
+
+  <h3>5.6 Cách đọc kết quả <code>cargo test</code></h3>
+<pre><code>     Running tests\parallel_http.rs (...)
+running 7 tests
+test t19_running_job_gets_whole_limit_queued_job_waits ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.98s</code></pre>
+  <p><strong>ok / passed</strong>: đạt. <strong>FAILED</strong>: hỏng, cargo in phần <code>failures:</code> kèm lý do. <strong>ignored</strong>: cố ý bỏ qua (hiện 1 bài, <code>credman::tests::roundtrip</code>). <strong>running 0 tests</strong>: bình thường, crate đó không có test. Chỉ cần một dòng có <code>failed</code> khác 0 là cả lệnh thất bại. Tổng đạt hiện nay xem mục 6.</p>
+
+  <h3>5.7 Bẫy thường gặp</h3>
+  <ul>
+    <li><code>cargo: command not found</code> → quên kích hoạt môi trường ở terminal mới.</li>
+    <li>Sửa giao diện không thấy đổi → chưa <code>npm run build</code>.</li>
+    <li>App không mở / lỗi khởi động → đang có bản khác dùng cùng thư mục dữ liệu. Dùng <code>HG_DATA_DIR</code> khác hoặc tắt bản cũ.</li>
+    <li>Thử nghiệm làm bẩn dữ liệu thật → luôn đặt <code>HG_DATA_DIR</code> và <code>HG_DOWNLOAD_DIR</code>.</li>
+    <li><strong><code>.tmp/</code> phình to:</strong> mỗi lần <code>cargo test --workspace</code> để lại khoảng 60 thư mục <code>hg-it-*</code> chưa được xóa (nguyên nhân chưa điều tra). Xóa nội dung <code>.tmp</code> định kỳ; thư mục này tự sinh lại.</li>
+    <li>Benchmark lệch → đo bản <code>--release</code>, tắt ứng dụng nặng.</li>
+    <li>Toolchain là bản GNU (MinGW), không phải MSVC. Đổi phải ghi ADR.</li>
+  </ul>
+</section>
+
+<section id="test">
+  <h2>6. Bài test</h2>
+  <div class="cards" id="testCards"></div>
+  <h3>6.1 Theo nhóm</h3>
+  <div class="tw"><table id="groupTbl"></table></div>
+  <h3>6.2 Ma trận T01–T30 (acceptance tests trong spec §11.1)</h3>
+  <p>Cột "Test phủ" liệt kê test có mã <code>tNN</code> trong tên, cộng thêm vài test không mang mã nhưng được báo cáo Phase 1–2 gán cho bài đó (ví dụ <code>fake_*</code>, <code>naming::</code>, <code>sanitize::</code>). Các test còn lại (unit test từng module) xem ở danh sách đầy đủ. Trạng thái lấy từ lần chạy thật.</p>
+  <div class="tw"><table id="tTbl"></table></div>
+  <h3>6.3 Danh sách đầy đủ</h3>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Lọc theo tên test, ví dụ t19, resume, queue…">
+    <select id="gsel"></select>
+    <span id="qcount" style="color:var(--muted);font-size:.85rem"></span>
+  </div>
+  <div class="tw" style="max-height:34rem;overflow:auto"><table id="allTbl"></table></div>
+  <div class="note"><strong>Phạm vi test:</strong> test không đụng Internet và không mở GUI. Chúng dựng server HTTP/TLS/QUIC trên <code>127.0.0.1</code> với cổng ngẫu nhiên, có chèn lỗi. Giao diện GUI (nút X, Pause, Resume, Cancel, đổi thứ tự) chưa có test tự động; đã kiểm tra bằng script điều khiển exe thật ngày 17/12/2026.</div>
+</section>
+
+<section id="benchmark">
+  <h2>7. Benchmark (Phase 2)</h2>
+  <p>5 vòng mỗi kịch bản, thứ tự ngẫu nhiên; baseline là <code>curl.exe</code> single-stream và <code>aria2c -x8 -s8</code> trên cùng máy với server cục bộ có giới hạn băng thông. Bộ nhớ đệm toàn app: 128 MiB. Số liệu từ <code>docs/PHASE2_BENCHMARK.md</code>, đo lại 18/12/2026 sau ADR 0006 (tải thường không đọc lại file tính SHA-256 trong thời gian đo; harness vẫn kiểm SHA-256 100% bên ngoài đồng hồ). Số cao hơn là tốt hơn.</p>
+  <div class="chart">
+    <div class="legend"><span style="--c:var(--s1)">HyperGrab</span><span style="--c:var(--s2)">curl.exe (baseline)</span><span style="--c:var(--s3)">aria2c -x8 -s8</span></div>
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.4rem">Goodput trung vị, MiB/s</div>
+    <div id="benchChart"></div>
+  </div>
+  <h3>Bảng số liệu</h3>
+  <div class="tw"><table id="benchTbl"></table></div>
+  <h3>Đối chiếu tiêu chí nghiệm thu</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Đo được</th><th>Kết luận</th></tr>
+    <tr><td>Goodput ổn định ≥ 90% <b>baseline tốt nhất</b></td><td>So với curl: 95,0% (44,11 / 46,42 MiB/s; trước ADR 0006 là 83,8%). So với aria2c (baseline tốt nhất): <b>86,4%</b> (44,11 / 51,05)</td><td><span class="pill p-warn">Chưa đạt theo spec, đã ghi nguyên nhân</span></td></tr>
+    <tr><td>Không mở stream thừa khi single đã bão hòa</td><td>Peak streams = 1 (ngưỡng ≤ 3)</td><td><span class="pill p-ok">Đạt</span></td></tr>
+    <tr><td>Tăng tốc khi server giới hạn theo kết nối</td><td>2,37× so với curl (18,09 so với 7,65 MiB/s), không vượt trần global; aria2c đạt 50,80</td><td><span class="pill p-ok">Đạt</span></td></tr>
+    <tr><td>Hàng đợi 1 file (3 × 24 MiB, trần 24 MiB/s)</td><td>0 chồng lấn; nghỉ giữa 2 job trung vị/p95 = 0 ms; dùng 81% trần</td><td><span class="pill p-warn">Đạt phần lớn, có giải thích</span></td></tr>
+  </table></div>
+  <h3>Cách hiểu</h3>
+  <ul>
+    <li><strong>Từ 83,8% lên 95,0% (so với curl):</strong> trước spec 1.2, bước VERIFYING luôn đọc lại cả 48 MiB để tính SHA-256. ADR 0006 bỏ bước này khi người dùng không nhập checksum, nên HyperGrab chỉ còn <code>FlushFileBuffers</code> + commit SQLite + <code>MoveFileExW</code>. <code>curl.exe</code> vẫn nhanh hơn ~54 ms vì không fsync.</li>
+    <li><strong>aria2c:</strong> nhanh nhất ở cả 2 bài 48 MiB vì mở ngay 8 kết nối. Với server giới hạn theo kết nối, aria2c đạt 50,80 MiB/s so với 18,09 của HyperGrab: bộ điều khiển thích ứng tăng luồng dần (peak 5) nên còn chậm hơn nhiều. Bù lại aria2c tải thừa nhiều hơn (723 KiB, 12 request ở bài ổn định). Spec đo theo baseline tốt nhất nên tiêu chí goodput <b>chưa đạt</b>; cần tinh chỉnh (tham số loại D).</li>
+    <li><strong>File nhỏ 1 MiB:</strong> 279,8 ms so với 236,6 ms (chậm ~43 ms vì SQLite WAL, flush, rename). 1 request, 0 byte tải thừa.</li>
+    <li><strong>Mức 81% của hàng đợi:</strong> phần ~20% còn lại là thời gian khởi động/kết thúc mỗi job (phân tích, flush, finalize) giữ slot để bảo vệ đĩa, trên mỗi file 24 MiB chỉ tải ~1 s.</li>
+    <li><strong>Giao thức:</strong> HTTP/2 nhanh nhất ở bài này (20,22 MiB/s), HTTP/1.1 17,49 và HTTP/3 17,44. Khác biệt nhỏ, đo trên máy cục bộ nên không suy ra HTTP/3 chậm hơn ngoài Internet.</li>
+    <li><strong>Chịu lỗi:</strong> server cố ý rớt stream mỗi request thứ 4 (RTT 15 ms): vẫn hoàn tất 14,53 MiB/s, 89 KiB tải lại, SHA-256 đúng 100%.</li>
+    <li>Cột <em>Retx</em> là byte tải thừa/tải lại; <em>Peak streams</em> là số luồng song song tối đa; <em>p95</em> là thời gian của lần chậm nhất trong 95% lần đo.</li>
+  </ul>
+  <div class="warn">Số liệu phụ thuộc máy, đĩa và tải CPU lúc đo, và đo trên server cục bộ (không có Internet thật). Dùng để so sánh tương đối giữa các lần chạy, không phải cam kết tốc độ.</div>
+</section>
+
+<section id="mac-dinh">
+  <h2>8. Tham số mặc định kỹ thuật</h2>
+  <p>Loại D (tinh chỉnh qua benchmark), trừ các dòng ghi C.</p>
+  <div class="tw"><table id="defTbl"></table></div>
+</section>
+
+<section id="adr">
+  <h2>9. Quyết định kiến trúc (ADR)</h2>
+  <div class="tw"><table id="adrTbl"></table></div>
+  <p>Chi tiết từng ADR trong <code>docs/adr/</code>. ADR 0003 (13 quyết định Phase 1) và ADR 0004 (7 quyết định Phase 2) chứa các lựa chọn như: probe bằng chính request GET, resume chỉ khi có validator mạnh, ngưỡng parallel 8 MiB, bộ nhớ đệm 128 MiB, mỗi job một session kết nối riêng.</p>
+</section>
+
+<section id="du-lieu">
+  <h2>10. Cổng mạng · Dữ liệu · Biến môi trường</h2>
+  <h3>Cổng mạng</h3>
+  <div class="good"><strong>App không mở cổng lắng nghe nào.</strong> Đã kiểm tra thực tế với <code>hypergrab.exe</code> và các tiến trình WebView2 con: không có cổng TCP ở trạng thái Listen, không có endpoint UDP. UI nói chuyện với lõi qua IPC của Tauri.</div>
+  <div class="tw"><table>
+    <tr><th>Thành phần</th><th>Cổng</th><th>Ghi chú</th></tr>
+    <tr><td><code>hypergrab.exe</code>, <code>hypergrab-cli</code></td><td>Không có</td><td>Chỉ kết nối ra ngoài tới server tải (TCP 80/443, HTTP/3 dùng UDP 443)</td></tr>
+    <tr><td>Vite dev server</td><td>1420 (<code>strictPort</code>)</td><td>Chỉ khi chạy <code>npm run dev</code>; cổng bận thì báo lỗi</td></tr>
+    <tr><td><code>hg-testserver</code>, test, benchmark</td><td>Ngẫu nhiên trên <code>127.0.0.1</code></td><td>Hệ điều hành cấp (bind cổng 0) nên không xung đột</td></tr>
+  </table></div>
+  <p>Chống mở hai bản trùng dữ liệu bằng <strong>mutex tên của Windows</strong>, không phải cổng mạng. Muốn chạy hai bản song song, cho mỗi bản một <code>HG_DATA_DIR</code> riêng.</p>
+  <h3>Biến môi trường</h3>
+  <div class="tw"><table>
+    <tr><th>Biến</th><th>Tác dụng</th></tr>
+    <tr><td><code>HG_DATA_DIR</code></td><td>Nơi lưu dữ liệu app (mặc định <code>%LOCALAPPDATA%\HyperGrab</code>)</td></tr>
+    <tr><td><code>HG_DOWNLOAD_DIR</code></td><td>Thư mục tải mặc định (mặc định: thư mục Downloads của Windows)</td></tr>
+    <tr><td><code>HG_LOG</code></td><td>Mức log, ví dụ <code>debug</code> (mặc định <code>info</code>)</td></tr>
+  </table></div>
+  <h3>Cấu trúc thư mục gốc</h3>
+  <div class="tw"><table>
+    <tr><th>Thư mục / file</th><th>Nội dung</th><th>Git</th></tr>
+    <tr><td><code>app/</code></td><td>Mã nguồn (10 crate Rust + <code>app/ui</code>)</td><td>có</td></tr>
+    <tr><td><code>docs/</code></td><td>Báo cáo Phase 1–2, benchmark, ghi chú môi trường, <code>adr/</code></td><td>có</td></tr>
+    <tr><td><code>fast-download-engine-spec.md</code>, <code>implementation-phases.md</code></td><td>Đặc tả (nguồn sự thật) và kế hoạch</td><td>có</td></tr>
+    <tr><td><code>.toolchain/</code></td><td>Rust, Node, cache cargo/npm</td><td>bỏ qua</td></tr>
+    <tr><td><code>target/</code></td><td>Kết quả build</td><td>bỏ qua</td></tr>
+    <tr><td><code>.tmp/</code></td><td>Thư mục tạm của test và trình biên dịch</td><td>bỏ qua</td></tr>
+  </table></div>
+</section>
+
+<section id="gioi-han">
+  <h2>11. Giới hạn đã biết &amp; việc còn lại</h2>
+  <ul>
+    <li><strong>Chưa thử trên phần cứng thật:</strong> rút USB, rút cáp mạng, đổi Wi-Fi thật. Test dùng mã lỗi Win32 mô phỏng và <code>ManualNetworkMonitor</code>; <code>WindowsNetworkMonitor</code> chỉ có smoke test (kế hoạch Phase 3, mục 3.2).</li>
+    <li><strong>Sleep/Wake</strong> chưa xử lý riêng, đang được coi như mất mạng hoặc tiến trình dừng.</li>
+    <li><strong>Dispatch cần OS báo online</strong> (ADR 0003 #8): máy không có route Internet thì URL LAN/loopback cũng chờ. Xem lại cùng adapter LAN/UNC ở Phase 4.</li>
+    <li><strong>TLS</strong> dùng provider <code>ring</code>, chưa có key exchange hậu lượng tử (ADR 0002).</li>
+    <li><strong>Windows Toast</strong>: tùy chọn đã lưu và hiển thị, nhưng chưa bắn thông báo thật.</li>
+    <li><strong>Log rotation, export diagnostics:</strong> thuộc Phase 3.</li>
+    <li><strong>Test GUI tự động:</strong> chưa có; hiện kiểm tra bằng tay hoặc script ngoài.</li>
+    <li><strong>Benchmark:</strong> đã có <code>aria2c</code>, chưa có IDM; chưa đo file ≥ 100 MiB và các mức RTT/mất gói theo §11.2. Khi server giới hạn theo kết nối, HyperGrab còn chậm hơn aria2c nhiều (18,09 so với 50,80 MiB/s); goodput ổn định mới đạt 86,4% so với aria2c.</li>
+    <li>Test credential (<code>credman</code>) chạy opt-in: <code>cargo test -p hg-platform-windows -- --ignored</code> (ghi vào Credential Manager thật).</li>
+    <li><strong>Rác trong <code>.tmp</code></strong> sau mỗi lần test (xem 5.7): cần sửa harness hoặc dọn định kỳ.</li>
+  </ul>
+</section>
+
+<section id="tai-lieu">
+  <h2>12. Tài liệu trong dự án</h2>
+  <div class="tw"><table>
+    <tr><th>File</th><th>Dùng để</th></tr>
+    <tr><td><code>fast-download-engine-spec.md</code></td><td>Đặc tả v1.2: yêu cầu R01–R24, state machine, chính sách lỗi, tham số, acceptance test T01–T30, benchmark</td></tr>
+    <tr><td><code>implementation-phases.md</code></td><td>Kế hoạch 4 phase kèm checklist <code>[x]</code>/<code>[ ]</code></td></tr>
+    <tr><td><code>docs/DEV_ENVIRONMENT.md</code></td><td>Môi trường tự chứa, lệnh thường dùng, cài lại toolchain</td></tr>
+    <tr><td><code>docs/PHASE1_REPORT.md</code></td><td>Cấu trúc crate và đối chiếu T-ID Phase 1, giới hạn đã biết</td></tr>
+    <tr><td><code>docs/PHASE2_REPORT.md</code></td><td>Tính năng Phase 2, kết quả test, phân tích benchmark, bản sửa lỗi</td></tr>
+    <tr><td><code>docs/PHASE2_BENCHMARK.md</code></td><td>Bảng số liệu benchmark gốc</td></tr>
+    <tr><td><code>docs/adr/0001…0006</code></td><td>Các quyết định kiến trúc</td></tr>
+  </table></div>
+  <p style="color:var(--muted);font-size:.85rem">Trang này là bản tổng hợp, không thay cho các tài liệu trên. Khi spec và trang này khác nhau, spec đúng.</p>
+</section>
+</main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const TESTS = [{"g":"hg-application · unit","n":"partial::tests::delete_refuses_foreign_files","s":"ok"},{"g":"hg-application · unit","n":"partial::tests::sparse_non_contiguous_partial_verifies_without_truncating_upper_extent","s":"ok"},{"g":"hg-application · unit","n":"limiter::tests::buffer_pool_enforces_backpressure","s":"ok"},{"g":"hg-application · unit","n":"limiter::tests::origin_limit_and_rate_limit_halving","s":"ok"},{"g":"hg-application · unit","n":"limiter::tests::speed_limit_holds_with_many_workers","s":"ok"},{"g":"hg-core · unit","n":"adaptive::controller::tests::climbs_while_gain_then_settles_near_knee","s":"ok"},{"g":"hg-core · unit","n":"adaptive::controller::tests::does_not_add_useless_streams_when_single_saturates","s":"ok"},{"g":"hg-core · unit","n":"adaptive::controller::tests::rate_limit_halves_and_holds","s":"ok"},{"g":"hg-core · unit","n":"adaptive::controller::tests::tail_and_non_parallel_caps","s":"ok"},{"g":"hg-core · unit","n":"adaptive::metrics::tests::ewma_converges","s":"ok"},{"g":"hg-core · unit","n":"adaptive::metrics::tests::meter_rate_and_eta","s":"ok"},{"g":"hg-core · unit","n":"queue::tests::fifo_with_limit","s":"ok"},{"g":"hg-core · unit","n":"job::state::tests::cancel_from_any_live_state","s":"ok"},{"g":"hg-core · unit","n":"job::state::tests::forbidden_transitions","s":"ok"},{"g":"hg-core · unit","n":"job::state::tests::main_flow_from_spec_diagram","s":"ok"},{"g":"hg-core · unit","n":"job::state::tests::string_roundtrip","s":"ok"},{"g":"hg-core · unit","n":"job::state::tests::slot_and_gating","s":"ok"},{"g":"hg-core · unit","n":"queue::tests::holds_and_offline_block_dispatch","s":"ok"},{"g":"hg-core · unit","n":"queue::tests::paused_failed_interrupted_free_their_slot","s":"ok"},{"g":"hg-core · unit","n":"recovery::tests::backoff_schedule","s":"ok"},{"g":"hg-core · unit","n":"recovery::tests::per_job_cap","s":"ok"},{"g":"hg-core · unit","n":"recovery::tests::per_unit_cap_and_reset","s":"ok"},{"g":"hg-core · unit","n":"recovery::tests::jitter_bounded","s":"ok"},{"g":"hg-core · unit","n":"recovery::tests::retry_after_precedence_and_parsing","s":"ok"},{"g":"hg-core · unit","n":"resource::tests::lm_strength","s":"ok"},{"g":"hg-core · unit","n":"scheduler::chunk::tests::clamp_and_initial","s":"ok"},{"g":"hg-core · unit","n":"scheduler::extent::tests::abort_returns_remainder_and_resume_uses_gaps","s":"ok"},{"g":"hg-core · unit","n":"scheduler::extent::tests::leases_cover_file_exactly_once","s":"ok"},{"g":"hg-core · unit","n":"scheduler::extent::tests::no_steal_from_a_stream_that_is_about_to_finish","s":"ok"},{"g":"hg-core · unit","n":"scheduler::extent::tests::steal_splits_largest_remaining_without_overlap","s":"ok"},{"g":"hg-core · unit","n":"scheduler::extent::tests::tail_does_not_create_redundant_requests","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::coverage_and_gaps","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::insert_coalesces_and_rejects_overlap","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::out_of_bounds_rejected","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::large_offsets_no_overflow","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::overlap_spanning_multiple","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::range_header_inclusive_conversion","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::remove_and_take_front","s":"ok"},{"g":"hg-core · unit","n":"scheduler::extent::tests::randomized_no_overlap_no_hole","s":"ok"},{"g":"hg-core · unit","n":"scheduler::interval::tests::randomized_against_bitmap","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::invalid_extent_rejected_by_schema","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::delete_cascades_and_prefs","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::checkpoint_commit_and_generation_guard","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::fresh_db_is_wal_and_latest_version","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::newer_schema_is_refused","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::reopen_is_idempotent_and_keeps_data","s":"ok"},{"g":"hg-persistence · unit","n":"store::tests::migration_from_older_version_takes_backup","s":"ok"},{"g":"hg-platform-windows · unit","n":"credman::tests::roundtrip","s":"ignored"},{"g":"hg-platform-windows · unit","n":"network::tests::manual_monitor_publishes","s":"ok"},{"g":"hg-platform-windows · unit","n":"single_instance::tests::second_acquire_fails_until_released","s":"ok"},{"g":"hg-platform-windows · unit","n":"dpapi::tests::roundtrip_and_not_plaintext","s":"ok"},{"g":"hg-platform-windows · unit","n":"network::tests::windows_monitor_starts","s":"ok"},{"g":"hg-storage · unit","n":"naming::tests::candidates","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::ads_and_illegal_chars","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::length_bounded_extension_kept","s":"ok"},{"g":"hg-storage · unit","n":"error::tests::classify_os_codes","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::content_disposition","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::reserved_names","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::trailing_dots_spaces","s":"ok"},{"g":"hg-storage · unit","n":"part::tests::identity_roundtrip","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::traversal_and_separators","s":"ok"},{"g":"hg-storage · unit","n":"naming::tests::choose_skips_existing_and_reserved_case_insensitive","s":"ok"},{"g":"hg-storage · unit","n":"part::tests::share_mode_blocks_delete_and_rename","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::unicode_tricks","s":"ok"},{"g":"hg-storage · unit","n":"part::tests::positional_writes_and_sparse","s":"ok"},{"g":"hg-storage · unit","n":"sanitize::tests::url_path_names","s":"ok"},{"g":"hg-storage · unit","n":"naming::tests::publish_never_overwrites","s":"ok"},{"g":"hg-storage · unit","n":"naming::tests::concurrent_publish_unique_names","s":"ok"},{"g":"hg-storage · unit","n":"hash::tests::incremental_matches_readback","s":"ok"},{"g":"hg-tests · fake_transport","n":"fake_ignore_range_on_retry_requires_action","s":"ok"},{"g":"hg-tests · fake_transport","n":"fake_auth_and_offline","s":"ok"},{"g":"hg-tests · fake_transport","n":"fake_download_with_injected_faults","s":"ok"},{"g":"hg-tests · fake_transport","n":"t05_etag_change_between_parallel_workers_stops_merging","s":"ok"},{"g":"hg-tests · fake_transport","n":"t18_t20_long_retry_after_yields_queue_slot_then_requeues","s":"ok"},{"g":"hg-tests · fake_transport","n":"t01_t08_parallel_stealing_worker_fault_and_sparse_gap_resume","s":"ok"},{"g":"hg-tests · fake_transport","n":"t19_single_active_job_gets_whole_speed_limit_queue_opens_nothing","s":"ok"},{"g":"hg-tests · fake_transport","n":"t25_10gib_plus_64bit_offsets_bounded_memory_and_exact_sha256","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t22_public_to_private_redirect_blocked","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t04_unexpected_gzip_and_bad_content_range_are_rejected","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t03_416_on_resume_with_wrong_size_requires_action","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t03_unknown_length_and_empty_file","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t22_redirect_loop_and_limit","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t02_server_returns_200_for_range_single_stream_ok","s":"ok"},{"g":"hg-tests · http_single_stream","n":"downloads_file_and_hash_matches","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t29_unsupported_protocols_are_reported","s":"ok"},{"g":"hg-tests · http_single_stream","n":"status_mapping_401_403_404_410","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t22_credentials_never_cross_origin","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t27_malicious_server_filenames_stay_in_target_dir","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t22_bad_tls_certificate_is_refused","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t20_retry_after_is_honoured_then_succeeds","s":"ok"},{"g":"hg-tests · http_single_stream","n":"t20_retry_exhaustion_fails_without_infinite_retry","s":"ok"},{"g":"hg-tests · lifecycle","n":"second_instance_is_refused","s":"ok"},{"g":"hg-tests · lifecycle","n":"t14_disk_full_before_start","s":"ok"},{"g":"hg-tests · lifecycle","n":"t16_completed_file_moved","s":"ok"},{"g":"hg-tests · lifecycle","n":"t23_checksum_mismatch_is_not_published","s":"ok"},{"g":"hg-tests · lifecycle","n":"t17_duplicate_names_get_suffixes_and_nothing_is_overwritten","s":"ok"},{"g":"hg-tests · lifecycle","n":"t13_crash_between_rename_and_db_commit","s":"ok"},{"g":"hg-tests · lifecycle","n":"t10_cancel_keep_delete_and_completed","s":"ok"},{"g":"hg-tests · lifecycle","n":"t14_disk_full_permission_denied_device_removed_during_write","s":"ok"},{"g":"hg-tests · lifecycle","n":"t26_queue_survives_restart_without_autostart","s":"ok"},{"g":"hg-tests · lifecycle","n":"t11_close_while_downloading_then_reopen_does_not_autostart","s":"ok"},{"g":"hg-tests · lifecycle","n":"queue_limit_fifo_and_remove_history","s":"ok"},{"g":"hg-tests · lifecycle","n":"t24_command_storm_has_no_ghost_transfers","s":"ok"},{"g":"hg-tests · lifecycle","n":"t28_pending_retry_then_pause_or_exit_does_not_revive","s":"ok"},{"g":"hg-tests · network_policy","n":"pause_and_cancel_allowed_during_network_wait","s":"ok"},{"g":"hg-tests · network_policy","n":"t30_network_loss_with_running_and_queued_jobs","s":"ok"},{"g":"hg-tests · network_policy","n":"t06_network_back_within_20s_pauses_without_auto_resume","s":"ok"},{"g":"hg-tests · network_policy","n":"t30_network_loss_while_retrying","s":"ok"},{"g":"hg-tests · network_policy","n":"t07_network_lost_over_20s_interrupts_at_deadline","s":"ok"},{"g":"hg-tests · parallel_http","n":"http3_quic_alt_svc_discovery_and_parallel_transfer","s":"ok"},{"g":"hg-tests · parallel_http","n":"t08_network_switch_and_manual_resume_fetches_only_missing_sparse_ranges","s":"ok"},{"g":"hg-tests · parallel_http","n":"t18_five_jobs_one_active_fifo_and_slot_handover","s":"ok"},{"g":"hg-tests · parallel_http","n":"http2_tls_multiplexed_parallel_download","s":"ok"},{"g":"hg-tests · parallel_http","n":"t01_parallel_http1_dynamic_chunks_and_speedup_over_per_connection_cap","s":"ok"},{"g":"hg-tests · parallel_http","n":"t19_running_job_gets_whole_limit_queued_job_waits","s":"ok"},{"g":"hg-tests · parallel_http","n":"t20_server_429_rate_limit_caps_concurrency_and_completes_safely","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t27_existing_junction_name_is_not_written_through","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"disconnect_midstream_resumes_from_safe_offset","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"partial_is_locked_against_rename_while_downloading","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t15_partial_deleted","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t09_no_strong_validator_means_no_blind_resume","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t05_etag_changed_on_resume_stops_merging","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t27_junction_in_place_of_partial_is_refused","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t21_expired_url_then_update_url","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t09_resume_not_supported_asks_before_restart","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t15_partial_moved_stops_and_allows_restart","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t15_partial_modified_stops_and_allows_restart","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"stall_is_detected_and_retried","s":"ok"},{"g":"hg-tests · resume_and_crash","n":"t12_kill_mid_download_then_manual_resume","s":"ok"},{"g":"hg-transport-contract · unit","n":"capabilities::tests::bits_roundtrip","s":"ok"},{"g":"hg-transport-contract · unit","n":"identity::tests::compare_rules","s":"ok"},{"g":"hg-transport-contract · unit","n":"identity::tests::strong_etag_detection","s":"ok"},{"g":"hg-transport-contract · unit","n":"redact::tests::strips_secrets","s":"ok"},{"g":"hg-transport-http · unit","n":"alt_svc::tests::parses_h3_entries","s":"ok"},{"g":"hg-transport-http · unit","n":"net::tests::interleaves_address_families","s":"ok"},{"g":"hg-transport-http · unit","n":"net::tests::scope_classification","s":"ok"},{"g":"hg-transport-http · unit","n":"parse::tests::content_range_forms","s":"ok"},{"g":"hg-transport-http · unit","n":"net::tests::host_headers","s":"ok"},{"g":"hg-transport-http · unit","n":"net::tests::refused_ipv6_does_not_delay_ipv4","s":"ok"},{"g":"hypergrab-cli · kill_resume","n":"cli_128mib_kill_then_manual_resume_sha256_matches","s":"ok"}];
+const META = {"generated":"18/12/2026","total":{"pass":139,"fail":0,"ign":1},"phases":{"1":{"done":33,"todo":0},"2":{"done":23,"todo":0},"3":{"done":0,"todo":12},"4":{"done":0,"todo":10}}};
+
+/* ---------- dữ liệu tĩnh ---------- */
+const PHASES = [
+  ["1","Core Foundation & Safe Single-Stream HTTP","Lõi Rust: state machine, SQLite WAL, lưu trữ NTFS + finalize nguyên tử, HTTP/HTTPS single-stream an toàn, chính sách mất mạng 20 s, chịu kill process.","16/12/2026"],
+  ["2","Adaptive Parallel Engine & Desktop UI","Tải song song (Range, chunk động, bộ điều khiển thích ứng, H1/H2/H3), hàng đợi 1 file, app Tauri + React, benchmark.","17/12/2026"],
+  ["3","HTTP/HTTPS v1.0 Hardening, Diagnostics & Windows Packaging","Toast notification, log rotation + export diagnostics, audit/fuzz, installer MSI/NSIS, release gate v1.0.","Chưa làm"],
+  ["4","Multi-Protocol Adapters (P1/P2) & Proxy","Proxy; FTP/FTPS, SFTP/SCP, SMB; torrent, HLS/DASH, cloud provider, HTML extractor.","Chưa làm"]
+];
+const CRATES = [
+ ["hg-core","app/core","Logic thuần, không I/O: máy trạng thái job (14 trạng thái), hàng đợi FIFO, lập lịch khoảng/chunk, bộ điều khiển thích ứng, recovery/backoff, validator RFC 9110"],
+ ["hg-transport-contract","app/transport/contract","Trait <code>TransportAdapter</code>, cờ <code>Capabilities</code>, <code>ResourceDescriptor</code>, <code>ErrorClass</code>, registry, che URL, <code>FakeTransport</code> để test"],
+ ["hg-transport-http","app/transport/http","hyper + rustls (+ Windows cert store), HTTP/1.1/2/3 (quinn+h3), redirect ≤ 10, chặn rò credential và public→private, Happy Eyeballs"],
+ ["hg-storage","app/storage","File <code>.part</code> ghi theo vị trí, NTFS sparse, kiểm đĩa, sanitize tên file, publish không ghi đè, BLAKE3/SHA-256"],
+ ["hg-persistence","app/persistence","SQLite WAL, migration có backup, bảng jobs/resources/extents/checkpoints/preferences/history"],
+ ["hg-platform-windows","app/platform/windows","Mutex một bản chạy, DPAPI, Credential Manager, theo dõi mạng, thư mục chuẩn của Windows"],
+ ["hg-application","app/application","<b>Engine + Supervisor</b>: bus lệnh tuần tự, snapshot, sự kiện có seq, writer thread, bộ giới hạn (RAM/origin/tốc độ), shutdown, reconcile khi khởi động"],
+ ["hypergrab-cli","app/cli","CLI để thử lõi (không phải sản phẩm cuối)"],
+ ["hypergrab-desktop","app/desktop","Ứng dụng Tauri v2: command + sự kiện <code>hg://event</code>, xử lý nút X, chặn chạy file thực thi"],
+ ["hg-tests","app/tests","Server thử HTTP/TLS/QUIC có chèn lỗi, harness engine, <code>hg-testserver</code>, <code>hg-bench</code>, các bài T01–T30"],
+ ["ui (npm)","app/ui","React + TypeScript + Vite: màn hình chính, 8 hộp thoại bắt buộc, Settings, Diagnostics; cập nhật tiến độ 4 Hz"]
+];
+const STATES = [
+ ["QUEUED","Chờ slot. Khi mất mạng hoặc mở lại app: giữ nguyên nhưng khóa tự chạy (<code>dispatch_hold</code>) tới khi bạn bấm Resume"],
+ ["ANALYZING","Phân giải, thăm dò, kiểm tra lại identity"],
+ ["DOWNLOADING","Đang truyền. Là trạng thái duy nhất giữ slot tải (cùng VERIFYING/FINALIZING)"],
+ ["RETRYING","Chờ backoff 1/2/4/8/16 s + jitter (tối đa 5 lần/đoạn, 20 lần/job). Retry-After &gt; 30 s thì nhường slot"],
+ ["WAITING_FOR_NETWORK","Mất mạng: đếm ngược 20 s, đã lưu checkpoint ngay. Mạng lại → PAUSED; hết hạn → INTERRUPTED"],
+ ["PAUSED","Do bạn bấm (hoặc mạng lại trong 20 s). Chỉ Resume thủ công"],
+ ["INTERRUPTED","Mất mạng quá 20 s, crash, tắt app. Chỉ Resume thủ công"],
+ ["ACTION_REQUIRED","Cần bạn xử lý: URL/đăng nhập mới, chỉ lại file, xác nhận tải lại, sai checksum, server không hỗ trợ resume"],
+ ["FAILED","Lỗi cuối (hết đĩa, hết retry, 404/410…). Giữ dữ liệu nếu còn"],
+ ["VERIFYING","Kiểm độ phủ, độ dài, hash. Giữ slot. Pause/Cancel dừng trước điểm commit"],
+ ["FINALIZING","Đổi tên <code>.part</code> → file chính. Giữ slot. Pause/Cancel trả <code>Busy</code>"],
+ ["COMPLETED","Xong. File được bảo vệ khỏi Cancel. Nhãn <i>Verified checksum</i> hoặc <i>Transfer complete (no external checksum)</i>"],
+ ["CANCELLED_KEEP","Hủy nhưng giữ <code>.part</code> + metadata. Có nút Khôi phục &amp; Tải tiếp"],
+ ["CANCELLED_DELETE","Đã xóa dữ liệu dở. Không resume; có thể tạo job mới"]
+];
+const REQS = [
+ ["R01","OS","Windows 10/11","C"],["R02","Mất mạng","Chờ tối đa 20 giây","C"],["R03","Mạng phục hồi","Chỉ Resume thủ công","C"],
+ ["R04","Cancel","Hỏi giữ hay xóa dữ liệu tải dở","C"],["R05","Thoát app","Lưu trạng thái và dữ liệu an toàn","C"],["R06","Mở lại app","Không tự Resume","C"],
+ ["R07","Nút X","Thoát app, không chạy ngầm","C"],["R08","Không hỗ trợ Resume","Hỏi trước khi tải lại","C"],["R09","Hết dung lượng","Dừng và báo lỗi","C"],
+ ["R10","Trùng tên","Tự đổi tên, không ghi đè","C"],["R11","Giao thức","Mục tiêu hỗ trợ tất cả giao thức (phạm vi hữu hạn, theo P0→P2)","C"],
+ ["R12","Tải đồng thời","<b>Chỉ 1 file tại một thời điểm</b>, còn lại xếp hàng FIFO (đổi 17/12/2026, ADR 0005)","C"],
+ ["R13","Băng thông","File đang tải dùng toàn bộ băng thông (đổi 17/12/2026)","C"],["R14","Hiệu năng","Ưu tiên tốc độ tối đa","C"],["R15","Lưu file dở","Giữ vô hạn, không tự dọn","C"],
+ ["R16","File hoàn thành bị di chuyển/xóa","History giữ <code>final_path</code>; báo “File không tồn tại”, không tải lại (giống Chrome, đổi 18/12/2026)","C"],["R17","File dở bị đổi tên/di chuyển/xóa/sửa","Dừng và báo lỗi; Restart hoặc Hủy, không Locate (đổi 18/12/2026, ADR 0006)","C"],
+ ["R18","Local-first","Không tài khoản, telemetry hay server riêng","D"],["R19","Thư mục lưu","Downloads mặc định, chọn được","D"],
+ ["R20","Điều khiển","Pause, Resume, Cancel, Restart, Queue, Pause All, Resume All","D"],["R21","Tốc độ","Không giới hạn mặc định; tùy chọn giới hạn toàn cục","D"],
+ ["R22","Tự khởi động","Không tự chạy cùng Windows; không tự tải khi mở lại","D"],["R23","Lịch sử","Xóa lịch sử không xóa file đã hoàn thành","D"],
+ ["R24","An toàn","Không tự mở/chạy file vừa tải; không bỏ qua TLS","D"]
+];
+const TSPEC = [
+ ["T01","HTTP 206 hợp lệ, file lớn","Đủ byte, hash khớp, không chồng lấn/lỗ hổng"],
+ ["T02","HEAD lỗi hoặc server trả 200 cho Range","Single stream an toàn, không ghép sai"],
+ ["T03","Độ dài không rõ, file rỗng, 416","Xử lý đúng EOF/kích thước"],
+ ["T04","Content-Range sai / gzip / body ngắn","Từ chối hoặc lùi an toàn, không publish file hỏng"],
+ ["T05","ETag đổi giữa các worker hoặc khi Resume","Dừng ghép, giữ partial, hỏi restart"],
+ ["T06","Mất mạng 7 s rồi có lại (trong 20 s)","PAUSED, file còn, không tự tải tiếp"],
+ ["T07","Mất mạng &gt; 20 s","INTERRUPTED đúng hạn, giữ partial, không tự resume"],
+ ["T08","Đổi Wi-Fi rồi Resume thủ công","Kiểm tra lại identity, chỉ tải vùng thiếu, reset adaptive"],
+ ["T09","Server không hỗ trợ Resume","Hỏi trước khi restart; từ chối không xóa dữ liệu"],
+ ["T10","Cancel giữ / xóa / quay lại","Đúng lựa chọn; không đụng file final hay file khác"],
+ ["T11","Bấm X khi đang tải","Thoát sạch, checkpoint hợp lệ, mở lại không tự chạy"],
+ ["T12","Kill process / mất điện giữa chừng","Không tin vùng chưa durable; resume thủ công, hash khớp"],
+ ["T13","Crash giữa rename và commit DB","Đối soát, không nhân đôi/xóa file không thuộc job"],
+ ["T14","Hết đĩa, từ chối quyền, rút ổ","Dừng, báo rõ, giữ partial"],
+ ["T15","Partial bị đổi tên/di chuyển/xóa/sửa","Dừng, báo lỗi (ACTION_REQUIRED); Restart/Hủy; không ghi nhầm, không xóa file bị dời"],
+ ["T16","File hoàn thành bị di chuyển/xóa","History báo “File không tồn tại” tại path cũ; không tải lại"],
+ ["T17","Trùng tên và finalize đồng thời","Tên hậu tố khác nhau, không ghi đè"],
+ ["T18","5 job cùng lúc","Đúng 1 active, 4 QUEUED; FIFO kể cả khi đổi thứ tự; paused/terminal nhường slot"],
+ ["T19","Giới hạn tốc độ toàn cục","Chỉ job đang chạy nhận băng thông, dùng được toàn bộ giới hạn; job chờ không mở kết nối"],
+ ["T20","429/503 Retry-After, hết retry","Tuân thủ hạn, giới hạn retry, không tăng concurrency"],
+ ["T21","URL/auth hết hạn, URL mới khác nội dung","ACTION_REQUIRED, không resume dữ liệu khác identity"],
+ ["T22","TLS lỗi, vòng redirect, auth cross-origin","Dừng an toàn, không rò bí mật"],
+ ["T23","Sai checksum","Không COMPLETED, giữ partial, báo lỗi"],
+ ["T24","Pause/Resume/Cancel đồng thời với callback cũ","Không race, không transfer ma"],
+ ["T25","10 GB+ / offset &gt; 4 GB","Không tràn số; hash đúng; bộ nhớ có giới hạn"],
+ ["T26","Mở lại app với queue cũ","Không tự chạy job cũ"],
+ ["T27","Path traversal, ADS, junction, tên reserved","Không ghi/xóa ngoài đích cho phép"],
+ ["T28","Đang chờ retry rồi Pause/Exit","Không tự sống lại khi hết hạn"],
+ ["T29","URL giao thức chưa hỗ trợ","Báo unsupported rõ, không crash/giả thành công"],
+ ["T30","Mất mạng khi resolving/queued/retrying","Policy đúng; không tự dispatch sau khi online"]
+];
+/* test không mang mã tNN nhưng được báo cáo Phase 1/2 gán cho T-ID */
+const EXTRA = {
+  "T09": ["fake_ignore_range_on_retry_requires_action"],
+  "T12": ["cli_128mib_kill_then_manual_resume_sha256_matches"],
+  "T17": ["concurrent_publish_unique_names"],
+  "T27": ["traversal_and_separators","ads_and_illegal_chars","reserved_names","unicode_tricks","trailing_dots_spaces"],
+  "T30": ["fake_auth_and_offline"]
+};
+const BENCH = [
+ ["1 MiB file nhỏ (HTTP/1.1, không giới hạn)", [
+   ["HyperGrab","HyperGrab (single-stream tự động)",279.8,283.1,3.57,1,0,1],
+   ["curl","curl.exe single",236.6,251.9,4.23,1,0,1]]],
+ ["48 MiB đường truyền ổn định (60 MiB/s tổng, không giới hạn theo kết nối)", [
+   ["HyperGrab","HyperGrab thích ứng",1088.2,1097.7,44.11,1,0,1],
+   ["curl","curl.exe single",1034.0,1039.4,46.42,1,0,1],
+   ["aria2","aria2c (-x8 -s8)",940.3,1187.6,51.05,12,723,8]]],
+ ["48 MiB server giới hạn theo kết nối (8 MiB/s/kết nối, 64 MiB/s tổng, RTT 10 ms)", [
+   ["HyperGrab","HyperGrab thích ứng",2652.9,3046.0,18.09,5,76,5],
+   ["curl","curl.exe single",6277.4,6290.7,7.65,1,0,1],
+   ["aria2","aria2c (-x8 -s8)",944.9,957.4,50.80,8,89,8]]],
+ ["32 MiB HTTPS so sánh giao thức (16 MiB/s mỗi stream)", [
+   ["HyperGrab","HyperGrab HTTP/1.1 (TLS)",1829.2,1845.7,17.49,2,121,2],
+   ["HyperGrab","HyperGrab HTTP/2 (TLS ALPN)",1582.3,1609.7,20.22,2,83,2],
+   ["HyperGrab","HyperGrab HTTP/3 (QUIC Alt-Svc)",1834.6,1847.9,17.44,2,140,2]]],
+ ["32 MiB stream bị rớt (mỗi request thứ 4, RTT 15 ms)", [
+   ["HyperGrab","HyperGrab thích ứng",2201.8,2208.4,14.53,3,89,3]]]
+];
+const DEFAULTS = [
+ ["Chờ khi mất mạng","20 s","C"],["Debounce sự kiện mạng / kiểm tra dự phòng","1 s / 2–5 s","D"],["Connect timeout","10 s","D"],
+ ["Stall (không có byte)","30 s, thích nghi 15–60 s","D"],["Ngân sách retry","5 lần liên tiếp/đoạn; 20 lần/job","D"],["Backoff","1, 2, 4, 8, 16 s + jitter; Retry-After ưu tiên","D"],
+ ["Số job active","1 (cố định, không cấu hình)","C"],["Số request ban đầu","1; 2 khi đủ điều kiện song song (file ≥ 8 MiB)","D"],
+ ["Trần luồng mỗi job","32","D"],["Trần request mỗi origin","16 (tự giảm một nửa khi 429/503)","D"],["Trần request toàn app","64","D"],
+ ["Chunk khởi đầu / nhỏ nhất / lớn nhất","4 MiB / 512 KiB / 64 MiB","D"],["Thời lượng mục tiêu mỗi chunk","2–5 s (công thức dùng 3 s)","D"],
+ ["Lấy mẫu / tinh chỉnh","500 ms / 3–5 s; ngưỡng lợi 5%; nghỉ 5 s","D"],["Bộ nhớ đệm truyền","128 MiB toàn app (không phải giới hạn RSS)","D"],
+ ["Checkpoint","2 s hoặc 64 MiB, thêm khi pause/exit","D"],["Thời gian chờ khi thoát","10 s, quá hạn hiện hộp thoại Force Exit","D"],
+ ["Số redirect tối đa","10","D"],["Lưu file dở","Vô hạn","C"],["Lưu lịch sử","Vô hạn, xóa thủ công","D"],["Log (dự kiến, Phase 3)","Xoay vòng 5 × 10 MiB","D"]
+];
+const ADRS = [
+ ["0001","Toolchain cục bộ trong dự án, target <code>x86_64-pc-windows-gnu</code>","Không cài ngoài thư mục; dùng MinGW gcc có sẵn. Cân nhắc lại MSVC khi cần ký số/installer"],
+ ["0002","Dùng crypto provider <code>ring</code> cho rustls","<code>aws-lc-rs</code> cần CMake + NASM, vi phạm ADR 0001. Chưa có key exchange hậu lượng tử"],
+ ["0003","13 quyết định kỹ thuật Phase 1","Probe = chính request GET; resume cần validator mạnh; checkpoint 2 s/64 MiB; Cancel(Delete) chỉ xóa đúng file của job; URL lưu mã hóa DPAPI"],
+ ["0004","7 quyết định kỹ thuật Phase 2","Ngưỡng song song 8 MiB; work-stealing không đổi request đang chạy; writer sparse + flush gộp; RAM 128 MiB; session kết nối riêng cho mỗi job; UI 4 Hz. Mục 6 bị ADR 0005 thay thế một phần"],
+ ["0005","Chỉ 1 file tải một lúc (đổi R12/R13)","Chủ dự án quyết định 17/12/2026. Việc chia băng thông giữa nhiều job không ổn định (lệch 69–98% khi không giới hạn). <code>MAX_ACTIVE = 1</code>; xóa code chia băng thông"],
+ ["0006","Hành vi file kiểu Chrome &amp; hoàn tất nhanh (spec 1.2)","Chủ dự án quyết định 18/12/2026. Chỉ đọc lại file tính SHA-256 khi có <code>expected_sha256</code>; bỏ <code>LocatePartial</code>/<code>LocateCompleted</code>; <code>.part</code> mất/sửa → dừng, báo lỗi, Restart/Hủy; file xong bị dời/xóa → “File không tồn tại”. Crash ở FINALIZING đối soát bằng BLAKE3 các extent"]
+];
+
+/* ---------- tiện ích ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pill = (s) => s==='ok' ? '<span class="pill p-ok">đạt</span>' : s==='FAILED' ? '<span class="pill p-bad">hỏng</span>' : '<span class="pill p-todo">bỏ qua</span>';
+function table(el, head, rows, numCols=[]) {
+  el.innerHTML = '<thead><tr>' + head.map((h,i)=>`<th class="${numCols.includes(i)?'num':''}">${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r=>'<tr>'+r.map((c,i)=>`<td class="${numCols.includes(i)?'num':''}">${c}</td>`).join('')+'</tr>').join('') + '</tbody>';
+}
+
+/* ---------- thẻ tổng quan ---------- */
+const T = META.total || {pass:0,fail:0,ign:0};
+const P = META.phases || {};
+$('gen').textContent = META.generated || '';
+const card = (v,l,c) => `<div class="card"><div class="v" ${c?`style="color:var(--${c})"`:''}>${v}</div><div class="l">${l}</div></div>`;
+$('cards').innerHTML =
+  card(T.pass, 'test đạt') + card(T.fail, 'test hỏng', T.fail? 'bad':'ok') + card(T.ign,'test bỏ qua (opt-in)') +
+  '<div class="card"><div class="v" id="tcov">…</div><div class="l">bài T01–T30 đã có test gán</div></div>' +
+  card(`${P[1]?P[1].done:0}/${P[1]?P[1].done+P[1].todo:0}`,'mục Phase 1 hoàn thành') +
+  card(`${P[2]?P[2].done:0}/${P[2]?P[2].done+P[2].todo:0}`,'mục Phase 2 hoàn thành') +
+  card(`${P[3]?P[3].done:0}/${P[3]?P[3].done+P[3].todo:0}`,'mục Phase 3 hoàn thành') +
+  card(`${P[4]?P[4].done:0}/${P[4]?P[4].done+P[4].todo:0}`,'mục Phase 4 hoàn thành');
+
+/* ---------- tiến độ, kiến trúc, yêu cầu ---------- */
+table($('phaseTbl'), ['Phase','Phạm vi','Hoàn thành','Trạng thái'],
+  PHASES.map(([n,name,desc,date]) => {
+    const p = P[n] || {done:0,todo:0}, tot = p.done+p.todo, pc = tot? Math.round(100*p.done/tot):0;
+    const st = pc===100 ? `<span class="pill p-ok">xong ${esc(date)}</span>` : pc===0 ? '<span class="pill p-todo">chưa bắt đầu</span>' : '<span class="pill p-warn">đang làm</span>';
+    return [`<b>${n}</b>`, `<b>${esc(name)}</b><br><span style="color:var(--muted)">${esc(desc)}</span>`,
+      `${p.done}/${tot} <div class="bar" title="${pc}%"><i style="width:${pc}%"></i></div>`, st];
+  }));
+table($('crateTbl'), ['Crate','Đường dẫn','Vai trò'], CRATES.map(c=>[`<code>${c[0]}</code>`,`<code>${c[1]}</code>`,c[2]]));
+table($('stateTbl'), ['Trạng thái','Ý nghĩa'], STATES.map(s=>[`<code>${s[0]}</code>`,s[1]]));
+table($('reqTbl'), ['ID','Chủ đề','Quyết định','Loại'], REQS.map(r=>[r[0],r[1],r[2],`<span class="pill ${r[3]==='C'?'p-ok':'p-todo'}">${r[3]}</span>`]));
+table($('defTbl'), ['Tham số','Giá trị','Loại'], DEFAULTS.map(d=>[d[0],d[1],`<span class="pill ${d[2]==='C'?'p-ok':'p-todo'}">${d[2]}</span>`]));
+table($('adrTbl'), ['ADR','Tiêu đề','Điểm chính'], ADRS.map(a=>[a[0],a[1],a[2]]));
+
+/* ---------- test ---------- */
+const groups = {};
+TESTS.forEach(t => { (groups[t.g] = groups[t.g] || []).push(t); });
+const gnames = Object.keys(groups).filter(g => groups[g].length);
+$('testCards').innerHTML = card(TESTS.length,'tổng số test') + card(T.pass,'đạt','ok') + card(T.fail,'hỏng',T.fail?'bad':'ok') + card(T.ign,'bỏ qua') + card(gnames.length,'nhóm có test');
+table($('groupTbl'), ['Nhóm (crate · file)','Số test','Đạt','Hỏng','Bỏ qua'],
+  gnames.map(g => { const a = groups[g]; return [`<code>${esc(g)}</code>`, a.length, a.filter(t=>t.s==='ok').length, a.filter(t=>t.s==='FAILED').length, a.filter(t=>t.s==='ignored').length]; }), [1,2,3,4]);
+function covers(id) {
+  const n = id.toLowerCase();
+  const re = new RegExp('(^|_)' + n + '(_|$)');
+  const names = TESTS.filter(t => re.test(t.n)).map(t => t);
+  (EXTRA[id] || []).forEach(x => { const t = TESTS.find(t => t.n === x || t.n.endsWith('::' + x)); if (t && !names.includes(t)) names.push(t); });
+  return names;
+}
+table($('tTbl'), ['ID','Kịch bản','Tiêu chí đạt','Test phủ','Kết quả'],
+  TSPEC.map(([id,sc,cr]) => {
+    const c = covers(id);
+    const bad = c.some(t=>t.s==='FAILED'), ok = c.length && c.every(t=>t.s!=='FAILED');
+    const list = c.length ? c.map(t=>`<code>${esc(t.n.split('::').pop())}</code>`).join('<br>') : '<span style="color:var(--muted)">xem danh sách đầy đủ</span>';
+    return [`<b>${id}</b>`, sc, cr, list, bad ? '<span class="pill p-bad">hỏng</span>' : ok ? '<span class="pill p-ok">đạt</span>' : '<span class="pill p-warn">chưa gán</span>'];
+  }));
+$('tcov').textContent = TSPEC.filter(([id]) => covers(id).length).length + ' / 30';
+const gsel = $('gsel');
+gsel.innerHTML = '<option value="">Tất cả nhóm</option>' + gnames.map(g=>`<option>${esc(g)}</option>`).join('');
+function renderAll() {
+  const q = $('q').value.trim().toLowerCase(), g = gsel.value;
+  const rows = TESTS.filter(t => (!g || t.g===g) && (!q || t.n.toLowerCase().includes(q)));
+  $('qcount').textContent = rows.length + ' / ' + TESTS.length + ' test';
+  table($('allTbl'), ['Nhóm','Tên test','Kết quả'], rows.map(t => [`<code>${esc(t.g)}</code>`, `<code>${esc(t.n)}</code>`, pill(t.s)]));
+}
+$('q').addEventListener('input', renderAll); gsel.addEventListener('change', renderAll); renderAll();
+
+/* ---------- benchmark ---------- */
+const MAXG = 58, tip = $('tip');
+$('benchChart').innerHTML = BENCH.map(([title, rows]) =>
+  `<div class="grp"><h4>${esc(title)}</h4>` + rows.map(r => {
+    const w = (r[4]/MAXG*100).toFixed(1) + '%', c = r[0]==='curl' ? 'var(--s2)' : r[0]==='aria2' ? 'var(--s3)' : 'var(--s1)';
+    const tt = `${r[1]}: ${r[4]} MiB/s · trung vị ${r[2]} ms · p95 ${r[3]} ms · ${r[5]} request · ${r[6]} KiB tải lại · tối đa ${r[7]} stream`;
+    return `<div class="row" data-tip="${esc(tt)}"><div class="nm">${esc(r[1])}</div><div class="track" style="--w:${w};--c:${c}"><div class="fill" style="width:${w}"></div><span class="val">${r[4].toFixed(2)}</span></div></div>`;
+  }).join('') + '</div>').join('');
+document.querySelectorAll('[data-tip]').forEach(el => {
+  el.addEventListener('mousemove', e => { tip.style.display='block'; tip.textContent = el.dataset.tip; tip.style.left = Math.min(e.clientX+14, innerWidth-300)+'px'; tip.style.top = (e.clientY+14)+'px'; });
+  el.addEventListener('mouseleave', () => tip.style.display='none');
+});
+const brows = [];
+BENCH.forEach(([title, rows]) => rows.forEach(r => brows.push([esc(title), esc(r[1]), r[2].toFixed(1), r[3].toFixed(1), r[4].toFixed(2), r[5], r[6], r[7], '<span class="pill p-ok">100%</span>'])));
+table($('benchTbl'), ['Kịch bản','Engine / giao thức','Trung vị (ms)','p95 (ms)','Goodput (MiB/s)','Request TB','Tải lại (KiB)','Peak stream','SHA-256'], brows, [2,3,4,5,6,7]);
+
+/* ---------- điều hướng & giao diện ---------- */
+const links = [...document.querySelectorAll('#toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id)); }), {rootMargin:'-10% 0px -80% 0px'});
+secs.forEach(s => s && io.observe(s));
+$('themeBtn').addEventListener('click', () => {
+  const r = document.documentElement, dark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const cur = r.dataset.theme || (dark ? 'dark' : 'light');
+  r.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('hg-theme', r.dataset.theme); } catch(e) {}
+});
+try { const t = localStorage.getItem('hg-theme'); if (t) document.documentElement.dataset.theme = t; } catch(e) {}
+</script>
+</body>
+</html>

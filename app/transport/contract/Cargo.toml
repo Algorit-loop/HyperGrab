@@ -1,0 +1,21 @@
+[package]
+name = "hg-transport-contract"
+description = "Transport adapter contract: traits, capability flags, error classes, fake transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+fake = []
+
+[dependencies]
+async-trait.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+serde.workspace = true
+thiserror.workspace = true
